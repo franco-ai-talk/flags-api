@@ -70,7 +70,26 @@ export function createApp(store: FlagStore, options: AppOptions = {}): http.Serv
       }
 
       if (req.method === "GET" && pathname === "/api/flags") {
-        sendJson(res, 200, { flags: store.list() });
+        const envFilter = url.searchParams.get("env");
+        const staleOnly = url.searchParams.get("stale") === "true";
+        const now = Date.now();
+
+        let flags = store.list().map((flag) => {
+          const ageMs = now - new Date(flag.updatedAt).getTime();
+          return {
+            ...flag,
+            stale: ageMs > 30 * 24 * 60 * 60 * 1000,
+          };
+        });
+
+        if (envFilter) {
+          flags = flags.filter((flag) => flag.environment === envFilter);
+        }
+        if (staleOnly) {
+          flags = flags.filter((flag) => flag.stale);
+        }
+
+        sendJson(res, 200, { flags });
         return;
       }
 
