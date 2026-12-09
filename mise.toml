@@ -1,6 +1,5 @@
 [tools]
 node = "24"
-pnpm = "10"
 
 [env]
 '_'.file.path = ".env.local"

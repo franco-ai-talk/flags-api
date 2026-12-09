@@ -83,7 +83,8 @@ export class FlagStore {
     const updated: FeatureFlag = {
       ...existing,
       name: patch.name !== undefined ? patch.name.trim() : existing.name,
-      description: patch.description !== undefined ? patch.description.trim() : existing.description,
+      description:
+        patch.description !== undefined ? patch.description.trim() : existing.description,
       enabled: patch.enabled !== undefined ? patch.enabled : existing.enabled,
       environment: patch.environment !== undefined ? patch.environment : existing.environment,
       updatedAt: new Date().toISOString(),
