@@ -10,7 +10,7 @@ idiomatic_version_file_enable_tools = ["node"]
 activate_aggressive = true
 
 [tasks."setup:env"]
-description = "Set up .env.local from ../.env.local or .env.local.example with worktree-aware CORS origin"
+description = "Set up .env.local from ../.env.local or .env.local.example with exact portless CORS origin"
 hide = true
 run = '''
 #!/usr/bin/env bash
@@ -32,11 +32,7 @@ else
   cp .env.local.example .env.local
 fi
 
-if [[ "$SLUG" == "main" ]]; then
-  WEB_ORIGIN="https://web.localhost"
-else
-  WEB_ORIGIN="https://${SLUG}.web.localhost"
-fi
+WEB_ORIGIN="$(pnpm --silent portless get web 2>/dev/null || echo "https://${SLUG}.web.localhost")"
 
 cat <<EOF >> .env.local
 
@@ -63,9 +59,9 @@ fi
 [tasks.setup]
 description = "Hydrate a fresh flags-api worktree deterministically"
 run = [
+  'pnpm install --frozen-lockfile --prefer-offline 2>/dev/null || pnpm install',
   { task = "setup:env" },
   { task = "setup:agents" },
-  'pnpm install --frozen-lockfile --prefer-offline 2>/dev/null || pnpm install',
 ]
 
 [tasks.dev]
