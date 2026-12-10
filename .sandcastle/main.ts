@@ -63,7 +63,13 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   // This gives both agents a real, named branch that persists across phases.
   const sandbox = await sandcastle.createSandbox({
     branch,
-    sandbox: seatbelt(),
+    sandbox: seatbelt({
+      env: {
+        // Corepack runs with a fresh private HOME inside Seatbelt and aborts
+        // non-interactively unless the download confirmation prompt is disabled.
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
+      },
+    }),
     hooks,
     copyToWorktree,
   });
