@@ -22,7 +22,7 @@ test("evaluateFlag reflects enabled boolean state", () => {
 });
 
 test("HTTP CRUD lifecycle works cleanly", async () => {
-  const server = createApp(createDefaultStore(), { worktreeSlug: "test" });
+  const server = createApp(createDefaultStore());
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 
   try {

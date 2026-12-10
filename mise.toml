@@ -10,74 +10,21 @@ idiomatic_version_file_enable_tools = ["node"]
 activate_aggressive = true
 
 [tasks."setup:env"]
-description = "Set up .env.local from ../.env.local or .env.local.example with worktree-aware portless CORS origin"
+description = "Set up .env.local with portless CORS_ORIGIN"
 hide = true
 run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-
-if [[ -f .env.local ]]; then
+if test -f .env.local; then
   echo ".env.local already exists, skipping" >&2
-  exit 0
-fi
-
-BRANCH="${WORKTREE_SLUG:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)}"
-SLUG="$(printf '%s' "$BRANCH" | tr '[:upper:]/_' '[:lower:]--' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+|-+$//g')"
-
-if [[ -f ../.env.local ]]; then
-  echo "creating .env.local from ../.env.local" >&2
-  cp ../.env.local .env.local
 else
-  echo "creating .env.local from .env.local.example" >&2
-  cp .env.local.example .env.local
+  echo "CORS_ORIGIN=$(pnpm --silent portless get web)" > .env.local
 fi
-
-if [[ "$SLUG" == "main" ]]; then
-  WEB_ORIGIN="https://web.localhost"
-else
-  WEB_ORIGIN="https://${SLUG}.web.localhost"
-fi
-
-python3 - .env.local "$SLUG" "$WEB_ORIGIN" <<'PY'
-import sys
-
-path, slug, web_origin = sys.argv[1], sys.argv[2], sys.argv[3]
-updates = {
-    "WORKTREE_SLUG": slug,
-    "CORS_ORIGIN": web_origin,
-}
-
-with open(path, "r", encoding="utf-8") as f:
-    lines = f.read().splitlines()
-
-seen = set()
-out = []
-for line in lines:
-    key = line.split("=", 1)[0].strip() if "=" in line and not line.lstrip().startswith("#") else None
-    if key in updates:
-        if key not in seen:
-            out.append(f"{key}={updates[key]}")
-            seen.add(key)
-    else:
-        out.append(line)
-
-for key, value in updates.items():
-    if key not in seen:
-        out.append(f"{key}={value}")
-
-with open(path, "w", encoding="utf-8") as f:
-    f.write("\n".join(out) + "\n")
-PY
 '''
 
 [tasks."setup:agents"]
 description = "Symlink canonical AGENTS.md to tool-specific instruction filenames"
 hide = true
 run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-
-if [[ -f AGENTS.md ]]; then
+if test -f AGENTS.md; then
   ln -sfn AGENTS.md CLAUDE.md
   mkdir -p .github
   ln -sfn ../AGENTS.md .github/copilot-instructions.md
@@ -87,9 +34,9 @@ fi
 [tasks.setup]
 description = "Hydrate a fresh flags-api worktree deterministically"
 run = [
+  'pnpm install --frozen-lockfile --prefer-offline 2>/dev/null || pnpm install',
   { task = "setup:env" },
   { task = "setup:agents" },
-  'pnpm install --frozen-lockfile --prefer-offline 2>/dev/null || pnpm install',
 ]
 
 [tasks.dev]

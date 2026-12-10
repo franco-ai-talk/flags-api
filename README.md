@@ -20,7 +20,7 @@ mise run check   # typecheck + lint + unit/HTTP tests
 
 | Method | Path | Description |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Health check and active worktree slug |
+| `GET` | `/health` | Health check and active `PORTLESS_URL` |
 | `GET` | `/api/flags` | List all feature flags |
 | `POST` | `/api/flags` | Create a new feature flag |
 | `GET` | `/api/flags/:id` | Fetch a single flag by ID |
@@ -30,10 +30,9 @@ mise run check   # typecheck + lint + unit/HTTP tests
 
 ## Environment Variables
 
-Hydrated automatically into `.env.local` by `mise run setup` (sourced from `../.env.local` if present, otherwise `.env.local.example`):
+Hydrated automatically into `.env.local` by `mise run setup` via `portless get`:
 
 - `CORS_ORIGIN` - Allowed frontend origin for this worktree (e.g. `https://feat-flag-rollouts.web.localhost`)
-- `WORKTREE_SLUG` - Normalized branch slug exposed by `/health`
 - `PORT` / `PORTLESS_URL` - Injected automatically by `portless run`
 
 ## Project Layout

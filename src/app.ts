@@ -5,7 +5,6 @@ import type { CreateFlagInput, UpdateFlagInput } from "./types.js";
 
 export interface AppOptions {
   corsOrigin?: string;
-  worktreeSlug?: string;
 }
 
 function resolveCorsOrigin(requestOrigin: string | undefined, configuredOrigin?: string): string {
@@ -64,7 +63,7 @@ export function createApp(store: FlagStore, options: AppOptions = {}): http.Serv
         sendJson(res, 200, {
           status: "ok",
           service: "flags-api",
-          worktree: options.worktreeSlug ?? "main",
+          url: process.env.PORTLESS_URL ?? null,
         });
         return;
       }
