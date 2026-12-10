@@ -32,22 +32,23 @@ import { seatbelt } from "@ai-hero/sandcastle/sandboxes/seatbelt";
 // Each cycle works on one issue. Raise this to process more issues per run.
 const MAX_ITERATIONS = 10;
 
-// Hooks run inside the sandbox before the agent starts each iteration.
-// Installing dependencies here keeps the sandbox's dependencies fresh and
-// links AGENTS.md -> CLAUDE.md so Claude Code picks up repo conventions.
+// Hydrate dependencies on the host via pnpm's global store (~200ms hard-links,
+// avoiding copyToWorktree storeDir mismatches inside Seatbelt), and link
+// AGENTS.md -> CLAUDE.md inside the sandbox.
 const hooks = {
+  host: {
+    onWorktreeReady: [
+      { command: "pnpm install --frozen-lockfile --prefer-offline" },
+    ],
+  },
   sandbox: {
     onSandboxReady: [
-      { command: "pnpm install --frozen-lockfile --prefer-offline || pnpm install" },
       { command: "ln -sfn AGENTS.md CLAUDE.md" },
     ],
   },
 };
 
-// Copy node_modules from the host into the worktree before each sandbox
-// starts. Avoids a full install from scratch; the hook above handles
-// platform-specific binaries and any packages added since the last copy.
-const copyToWorktree = ["node_modules"];
+const copyToWorktree: string[] = [];
 
 // ---------------------------------------------------------------------------
 // Main loop
@@ -65,9 +66,10 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     branch,
     sandbox: seatbelt({
       env: {
-        // Corepack runs with a fresh private HOME inside Seatbelt and aborts
-        // non-interactively unless the download confirmation prompt is disabled.
+        // Non-interactive defaults inside Seatbelt's private HOME:
+        // avoids Corepack download prompts and pnpm TTY purge aborts.
         COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
+        CI: "true",
       },
     }),
     hooks,
